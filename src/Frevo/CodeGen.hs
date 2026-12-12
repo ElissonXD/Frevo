@@ -84,8 +84,8 @@ genStmt n (SFun name params _ body) =
   let paramList = intercalate ", " (map (safeIdent . snd) params)
       header = ind n ++ "def " ++ safeIdent name ++ "(" ++ paramList ++ "):\n"
    in header ++ genBlock (n + 1) body
-genStmt n (SCall name args) =
-  ind n ++ genCall name args
+genStmt n (SImportMod _) = ind n ++ "pass"
+genStmt n (SImportFile _) = ind n ++ "pass"
 
 -- Geradores de funções do Frevo
 genCall :: String -> [Expr] -> String
@@ -115,8 +115,6 @@ genCall "temTexto" [a, b]    = "(" ++ genExpr b ++ " in " ++ genExpr a ++ ")"
 -- Funções definidas pelo usuário
 genCall name args =
   safeIdent name ++ "(" ++ intercalate ", " (map genExpr args) ++ ")"
-
-genCall name args  = safeIdent name ++ "(" ++ intercalate ", " (map genExpr args) ++ ")"
 -- temporario
 pythonRuntime :: String
 pythonRuntime = unlines
