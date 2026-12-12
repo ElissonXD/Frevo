@@ -87,6 +87,18 @@ genStmt n (SFun name params _ body) =
 genStmt n (SImportMod _) = ind n ++ "pass"
 genStmt n (SImportFile _) = ind n ++ "pass"
 
+-- Traduz função como argumento de alta ordem
+genFuncRef :: Expr -> String
+genFuncRef (EVar "maiuscula") = "str.upper"
+genFuncRef (EVar "minuscula") = "str.lower"
+genFuncRef (EVar "raiz")      = "math.sqrt"
+genFuncRef (EVar "arredonda") = "round"
+genFuncRef (EVar "chao")      = "math.floor"
+genFuncRef (EVar "teto")      = "math.ceil"
+genFuncRef (EVar "absoluto")  = "math.fabs"
+genFuncRef (EVar "quantoTem") = "len"
+genFuncRef expr               = genExpr expr
+
 -- Geradores de funções do Frevo
 genCall :: String -> [Expr] -> String
 -- Módulo built-in
@@ -94,11 +106,18 @@ genCall "quantoTem" [arg] = "len(" ++ genExpr arg ++ ")"
 genCall "encanga" [a, b]  = "(" ++ genExpr a ++ " + " ++ genExpr b ++ ")"
 genCall "espia" [arg]     = "_frevo_espia(" ++ genExpr arg ++ ")"
 genCall "pergunta" [arg]  = "_frevo_pergunta(" ++ genExpr arg ++ ")"
-genCall "bota" [a, b]     = "(" ++ genExpr a ++ ").append(" ++ genExpr b ++ ")"
-genCall "tira" [a, b]     = "(" ++ genExpr a ++ ").pop(" ++ genExpr b ++ ")"
-genCall "pega" [a, b]     = "(" ++ genExpr a ++ ")[" ++ genExpr b ++ "]"
-genCall "aplica" [a, b]   = "list(map(" ++ genExpr a ++ ", " ++ genExpr b ++ "))"
-genCall "enxuga" [a, b]   = "list(filter(" ++ genExpr a ++ ", " ++ genExpr b ++ "))"
+genCall "bota" [lista, elemExpr] =
+  "(" ++ genExpr lista ++ " + [" ++ genExpr elemExpr ++ "])"
+genCall "tira" [lista] =
+  "(" ++ genExpr lista ++ "[:-1])"
+genCall "tira" [lista, idx] =
+  "([x for i, x in enumerate(" ++ genExpr lista ++ ") if i != " ++ genExpr idx ++ "])"
+genCall "pega" [lista, idx] =
+  "(" ++ genExpr lista ++ ")[" ++ genExpr idx ++ "]"
+genCall "aplica" [lista, fn] =
+  "list(map(" ++ genFuncRef fn ++ ", " ++ genExpr lista ++ "))"
+genCall "enxuga" [lista, initVal, fn] =
+  "functools.reduce(" ++ genFuncRef fn ++ ", " ++ genExpr lista ++ ", " ++ genExpr initVal ++ ")"
 -- Módulo matemática
 genCall "raiz" [arg]         = "math.sqrt(" ++ genExpr arg ++ ")"
 genCall "potencia" [a, b]    = "math.pow(" ++ genExpr a ++ ", " ++ genExpr b ++ ")"
@@ -118,7 +137,8 @@ genCall name args =
 -- temporario
 pythonRuntime :: String
 pythonRuntime = unlines
-  [ "import sys"
+  [ "import functools"
+  , "import sys"
   , "import math"
   , ""
   , "def _frevo_render(v):"
