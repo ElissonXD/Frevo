@@ -25,6 +25,7 @@ library
                       Frevo.Statement
                       Frevo.TypeChecker
                       Frevo.Interpreter
+                      Frevo.CodeGen
     build-depends:    parser-combinators,
                       containers,
                       mtl

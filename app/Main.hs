@@ -8,6 +8,7 @@ import Frevo.AST (Stmt)
 import Frevo.Interpreter (Console (..), runProgram, runtimeErrorMessage)
 import Frevo.Parser (parseProgram)
 import Frevo.TypeChecker (typecheckProgram, typeErrorMessage)
+import Frevo.CodeGen
 import System.Environment (getArgs)
 import System.Exit (exitFailure)
 import System.IO
@@ -20,8 +21,10 @@ main = do
   args <- getArgs
   case args of
     ["--ast", path] -> loadProgram path >>= mapM_ print
+    ["--py", path] -> loadProgram path >>= checkAndCompile Nothing
+    ["-o", outPath, path] -> loadProgram path >>= checkAndCompile (Just outPath)
     [path] -> loadProgram path >>= checkAndRun
-    _ -> failWith "Uso: Frevo [--ast] <arquivo.frevo>" ""
+    _ -> failWith "Uso: Frevo [--ast | --py | -o saida.py] <arquivo.frevo>" ""
 
 loadProgram :: FilePath -> IO [Stmt]
 loadProgram path = do
@@ -52,6 +55,15 @@ checkAndRun prog = case typecheckProgram prog of
     case result of
       Right () -> return ()
       Left err -> failWith "Eita, deu ruim rodando o programa:" (runtimeErrorMessage err ++ "\n")
+
+checkAndCompile :: Maybe FilePath -> [Stmt] -> IO ()
+checkAndCompile mOut prog = case typecheckProgram prog of
+  Left err -> failWith "Vixe, os tipos num batem:" (typeErrorMessage err ++ "\n")
+  Right () -> do
+    let pyCode = generatePython prog
+    case mOut of
+      Nothing -> putStrLn pyCode
+      Just outPath -> T.writeFile outPath (T.pack pyCode)
 
 terminal :: Console
 terminal = Console { writeOut = writeFlushed, readIn = readLineOrEnd }

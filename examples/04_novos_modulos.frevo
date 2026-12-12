@@ -1,0 +1,51 @@
+# Teste completo da linguagem Frevo (operadores, laços, funções e Stdlib)
+
+função dobro(Numero x) -> Numero
+    devolve x * 2
+cabousse
+
+função ehPar(Numero x) -> Certeza
+    devolve (x % 2) == 0
+cabousse
+
+# Variáveis básicas e operador mod
+Numero a = 17
+Numero b = 5
+espia(a / b)
+espia(a % b)
+
+# Módulo Matematica
+Quebrado val = 9.0
+espia(raiz(val))
+espia(potencia(2.0, 3.0))
+espia(arredonda(3.7))
+espia(chao(3.7))
+espia(teto(3.2))
+espia(absoluto(-4.5))
+
+# Módulo Texto
+Prosa frase = "Frevo em Recife"
+espia(maiuscula(frase))
+espia(minuscula(frase))
+espia(temTexto(frase, "Recife"))
+espia(troca(frase, "Recife", "Olinda"))
+
+Ruma de Prosa palavras = parte(frase, " ")
+espia(quantoTem(palavras))
+
+# Listas e alta ordem
+Ruma de Numero nums = [1, 2, 3, 4, 5]
+bota(nums, 6)
+espia(pega(nums, 0))
+tira(nums, 0)
+
+Ruma de Numero dobrados = aplica(dobro, nums)
+Ruma de Numero pares = enxuga(ehPar, dobrados)
+
+pracada n em pares faça
+    se n > 6 então
+        espia(n)
+    sinão
+        segue
+    cabousse
+cabousse
